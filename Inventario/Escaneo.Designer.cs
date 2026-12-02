@@ -1996,7 +1996,7 @@
             this.txtzCantidadCajas.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
             this.txtzCantidadCajas.Font = new System.Drawing.Font("Microsoft Sans Serif", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtzCantidadCajas.Location = new System.Drawing.Point(157, 389);
-            this.txtzCantidadCajas.MaxLength = 3;
+            this.txtzCantidadCajas.MaxLength = 7;
             this.txtzCantidadCajas.Name = "txtzCantidadCajas";
             this.txtzCantidadCajas.Size = new System.Drawing.Size(317, 35);
             this.txtzCantidadCajas.TabIndex = 255;
@@ -2726,7 +2726,7 @@
             this.txtzCantidadCajasModif.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
             this.txtzCantidadCajasModif.Font = new System.Drawing.Font("Microsoft Sans Serif", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtzCantidadCajasModif.Location = new System.Drawing.Point(168, 324);
-            this.txtzCantidadCajasModif.MaxLength = 3;
+            this.txtzCantidadCajasModif.MaxLength = 7;
             this.txtzCantidadCajasModif.Name = "txtzCantidadCajasModif";
             this.txtzCantidadCajasModif.Size = new System.Drawing.Size(300, 35);
             this.txtzCantidadCajasModif.TabIndex = 255;
