@@ -1159,7 +1159,8 @@ namespace Inventario
 
         public class BajaTallaEstiloResult
         {
-            // 1 borrado, 3 borrado junto con sus cajas, 2 solo consulta, 0 no encontrada, -1 tiene cajas y no se pidio borrarlas
+            // 1 borrado, 3 borrado junto con sus cajas, 5 solo cajas (la talla se queda), 4 no habia cajas,
+            // 2 solo consulta, 0 no encontrada, -1 tiene cajas y no se pidio borrarlas
             public int Resultado { get; set; }
             public int Productos { get; set; }
             public int Cajas { get; set; }
@@ -1199,12 +1200,14 @@ namespace Inventario
 
         // Baja de una talla de UN estilo (BajaTallaPO borraba la talla en todos los estilos de la PO).
         // Con borrarCajas tambien da de baja las cajas escaneadas de esa talla; el SP lo deja en BitacoraBajas.
-        public BajaTallaEstiloResult BajaTallaEstilo(string po, string poItem, string estilo, string talla, int iduser, bool soloConsultar, bool borrarCajas = false)
+        // conservarCajas: borra solo la talla del catalogo (Resultado 1). conservarCatalogo + borrarCajas: borra solo las cajas (Resultado 5, 4 si no hay)
+        public BajaTallaEstiloResult BajaTallaEstilo(string po, string poItem, string estilo, string talla, int iduser, bool soloConsultar, bool borrarCajas = false,
+            bool conservarCajas = false, bool conservarCatalogo = false)
         {
             string[] equipo = EquipoActual();
             BDDataContext consulta = new BDDataContext();
-            return consulta.ExecuteQuery<BajaTallaEstiloResult>("EXEC dbo.BajaTallaEstilo {0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}",
-                po, poItem, estilo, talla, iduser, soloConsultar, borrarCajas, equipo[0], equipo[1], equipo[2]).FirstOrDefault();
+            return consulta.ExecuteQuery<BajaTallaEstiloResult>("EXEC dbo.BajaTallaEstilo {0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10}, {11}",
+                po, poItem, estilo, talla, iduser, soloConsultar, borrarCajas, equipo[0], equipo[1], equipo[2], conservarCajas, conservarCatalogo).FirstOrDefault();
         }
 
         public class BajaCajasPOResult

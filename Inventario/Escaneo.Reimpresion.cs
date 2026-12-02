@@ -1074,12 +1074,10 @@ namespace Inventario
                             }
 
                             string impresoraSeleccionada = cmbImpresora.Text;
-                            // Mismos nombres que acepta ImprimirEtiquetaTYNDALE para mandar ZPL (en produccion se llama "Zebra ZT411 (300 dpi)...")
-                            string impresoraLower = (impresoraSeleccionada ?? "").ToLower();
-                            if (string.IsNullOrWhiteSpace(impresoraSeleccionada) ||
-                                !(impresoraLower.Contains("zdesigner") || impresoraLower.Contains("zebra") || impresoraLower.Contains("zt411") || impresoraLower.Contains("zpl")))
+                            // Zebra recibe ZPL; la Toshiba y las demas imprimen el reporte con su driver
+                            if (string.IsNullOrWhiteSpace(impresoraSeleccionada))
                             {
-                                MessageBox.Show("La impresora seleccionada no parece ser la Zebra correcta.");
+                                MessageBox.Show("Selecciona la impresora.");
                                 return;
                             }
                             foreach (ConsultaInventarioDetalleResult item in detalle)

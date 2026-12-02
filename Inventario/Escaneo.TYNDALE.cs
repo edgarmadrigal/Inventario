@@ -23,34 +23,15 @@ namespace Inventario
     {
         public void ImprimirEtiquetaTYNDALE(string nombreImpresora, EtiquetaCajaModificada clase, ReportPrintTool tool)
         {
-            string nombreLower = nombreImpresora.ToLower();
+            ImprimirEtiquetaTYNDALE_ZPL(nombreImpresora, clase);
+        }
 
-            // En vista previa no se manda ZPL a la impresora: se muestra el reporte en pantalla
-            if (EsImpresoraVirtual(nombreImpresora) || ReportPrintTool.ModoVistaPreviaReimpresion)
-            {
-                ImprimirEtiquetaTYNDALE_Reporte(nombreImpresora, clase);
-            }
-            else if (nombreLower.Contains("zebra") || nombreLower.Contains("zt411") || nombreLower.Contains("zpl"))
-            {
-                ImprimirEtiquetaTYNDALE_ZPL(nombreImpresora, clase);
-            }
-            else if (nombreLower.Contains("toshiba") || nombreLower.Contains("b-ex4t2") || nombreLower.Contains("tec"))
-            {
-                // Genera el bloque ZPL para etiqueta 4x6
-                string zpl = GenerarZplEtiqueta4x6_Centrada(clase, modulo: 6, anchoMax: 200);
-
-                // Mandar directo a la impresora seleccionada (no hardcodear)
-                bool ok = RawPrinterHelper.SendStringToPrinter(nombreImpresora, zpl);
-
-                if (!ok)
-                {
-                    MessageBox.Show("No se pudo imprimir en ZPL. Revisa que el driver de la Toshiba esté en modo ZPL.");
-                }
-            }
-            else
-            {
-                MessageBox.Show("No se reconoce el lenguaje de la impresora '" + nombreImpresora + "'.");
-            }
+        // Zebra entiende ZPL directo. Las demas (Toshiba, PDF, etc.) imprimen el reporte con su driver de Windows:
+        // la Toshiba no habla ZPL salvo que tenga la emulacion activada, y asi sale igual que en la Zebra (con el ID).
+        private static bool EsImpresoraZPL(string nombreImpresora)
+        {
+            string nombreLower = (nombreImpresora ?? "").ToLower();
+            return nombreLower.Contains("zdesigner") || nombreLower.Contains("zebra") || nombreLower.Contains("zt411") || nombreLower.Contains("zpl");
         }
 
         public string GenerarZplEtiqueta4x6_Centrada(EtiquetaCajaModificada clase, int modulo = 6, int anchoMax = 200)
@@ -167,7 +148,9 @@ namespace Inventario
                    "^FO470,100^BXB,28,200^FD" + cantidadTexto + "^FS" +
 
                    "^FO890,1620^A0B,55,55^FDLOT:^FS" +
-                   "^FO955,1490^A0B,95,95^FD" + poTexto + "^FS" +
+                   // PO en un bloque de y=500 a y=1770 justificado al inicio: arranca pegado a la orilla y crece hacia
+                   // adentro, asi caben POs largos como "230890-2" (antes con ^FO955,1490 se salian de la etiqueta)
+                   "^FO955,500^A0B,95,95^FB1270,1,0,L^FD" + poTexto + "^FS" +
 
                    "^FO890,320^A0B,55,55^FDQTY:^FS" +
                    "^FO955,330^A0B,95,95^FD" + cantidadTexto + "^FS" +
@@ -251,8 +234,8 @@ namespace Inventario
 
         public void ImprimirEtiquetaTYNDALE_ZPL(string nombreImpresora, EtiquetaCajaModificada clase)
         {
-            // Las impresoras virtuales (Microsoft Print to PDF, XPS) no entienden ZPL crudo; en vista previa tampoco se imprime
-            if (EsImpresoraVirtual(nombreImpresora) || ReportPrintTool.ModoVistaPreviaReimpresion)
+            // Las impresoras virtuales (Microsoft Print to PDF, XPS) y la Toshiba no entienden ZPL crudo; en vista previa tampoco se imprime
+            if (!EsImpresoraZPL(nombreImpresora) || EsImpresoraVirtual(nombreImpresora) || ReportPrintTool.ModoVistaPreviaReimpresion)
             {
                 ImprimirEtiquetaTYNDALE_Reporte(nombreImpresora, clase);
                 return;
@@ -274,26 +257,11 @@ namespace Inventario
             string cantidadTexto = clase.Cantidad > 0 ? clase.Cantidad.ToString() : "0";
             clase.itemDescription = estiloCompleto;
 
-            BarcodeWriter writerPO = new BarcodeWriter
-            {
-                Format = BarcodeFormat.DATA_MATRIX,
-                Options = new EncodingOptions { Height = 110, Width = 110, Margin = 0 }
-            };
-            clase.qr = RotarImagen90((Bitmap)writerPO.Write(poTexto));
-
-            BarcodeWriter writerEstilo = new BarcodeWriter
-            {
-                Format = BarcodeFormat.DATA_MATRIX,
-                Options = new EncodingOptions { Height = 160, Width = 160, Margin = 0 }
-            };
-            clase.qr2 = RotarImagen90((Bitmap)writerEstilo.Write(estiloCompleto));
-
-            BarcodeWriter writerCantidad = new BarcodeWriter
-            {
-                Format = BarcodeFormat.DATA_MATRIX,
-                Options = new EncodingOptions { Height = 110, Width = 110, Margin = 0 }
-            };
-            clase.qr3 = RotarImagen90((Bitmap)writerCantidad.Write(cantidadTexto));
+            // Mismo tamano de cuadrito que la Zebra (^BXB,28 y ^BXB,42 a 300 dpi). El lienzo mide lo mismo que
+            // la imagen del reporte (pulgadas) y el codigo va pegado a la esquina donde la Zebra pone su ^FO.
+            clase.qr = CodigoComoZebra(poTexto, 28, 1.283, 1.283);
+            clase.qr2 = CodigoComoZebra(estiloCompleto, 42, 2.267, 2.45);
+            clase.qr3 = CodigoComoZebra(cantidadTexto, 28, 1.283, 1.283);
 
             List<EtiquetaCajaModificada> listClase = new List<EtiquetaCajaModificada>();
             listClase.Add(clase);
@@ -301,6 +269,41 @@ namespace Inventario
             report.PrintingSystem.ShowMarginsWarning = false;
             ReportPrintTool tool = new ReportPrintTool(report);
             tool.Print(nombreImpresora);
+        }
+
+        private static Bitmap DataMatrixCuadrado(string texto, int tamano)
+        {
+            BarcodeWriter writer = new BarcodeWriter
+            {
+                Format = BarcodeFormat.DATA_MATRIX,
+                Options = new ZXing.Datamatrix.DatamatrixEncodingOptions
+                {
+                    Height = tamano,
+                    Width = tamano,
+                    Margin = 0,
+                    SymbolShape = ZXing.Datamatrix.Encoder.SymbolShapeHint.FORCE_SQUARE
+                }
+            };
+            return (Bitmap)writer.Write(texto);
+        }
+
+        private Bitmap CodigoComoZebra(string texto, int moduloPuntos, double anchoIn, double altoIn)
+        {
+            const int dpi = 300;
+            Bitmap simbolo = RotarImagen90(DataMatrixCuadrado(texto, 1)); // 1 pixel por cuadrito
+            int n = simbolo.Width;
+            int ancho = (int)Math.Round(anchoIn * dpi), alto = (int)Math.Round(altoIn * dpi);
+            int modulo = Math.Min(moduloPuntos, Math.Min(ancho, alto) / n); // si no cabe, se achica
+            Bitmap lienzo = new Bitmap(ancho, alto);
+            lienzo.SetResolution(dpi, dpi);
+            using (Graphics g = Graphics.FromImage(lienzo))
+            {
+                g.Clear(Color.White);
+                g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor;
+                g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.Half;
+                g.DrawImage(simbolo, new Rectangle(ancho - n * modulo, alto - n * modulo, n * modulo, n * modulo));
+            }
+            return lienzo;
         }
 
         private void IncompleteCarton_TYNDALE_Mixta()

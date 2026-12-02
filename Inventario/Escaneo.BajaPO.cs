@@ -58,7 +58,7 @@ namespace Inventario
 
             Panel secTalla = SeccionBaja("BAJA DE UNA TALLA", ColorBajaTalla, new Point(480, 110), new Size(520, 280));
             secTalla.Controls.Add(TextoBaja(
-                "Solo borra la talla elegida de ese estilo. Si ya tiene cajas escaneadas te avisa y puedes borrarlas también.",
+                "Solo afecta la talla elegida de ese estilo. Si ya tiene cajas escaneadas te deja escoger: solo la talla, solo las cajas o las dos.",
                 new Point(15, 48), new Size(490, 45)));
             MoverA(secTalla, label82, 15, 96);
             MoverA(secTalla, cmbItemB, 190, 96);
@@ -419,24 +419,20 @@ namespace Inventario
                     return;
                 }
                 bool conCajas = previa.Cajas > 0;
-                DialogResult dialogResult;
+                OpcionBajaTalla opcion;
                 if (conCajas)
                 {
-                    // Siempre se le recuerda que tambien se borra lo escaneado
-                    dialogResult = MessageBox.Show("ATENCIÓN: " + descripcion + " YA TIENE " + previa.Cajas + " CAJA(S) ESCANEADA(S).\r\n\r\n" +
-                        "Si continúas se borrará la talla del catálogo Y TAMBIÉN se darán de baja esas " + previa.Cajas + " caja(s) escaneada(s).\r\n" +
-                        "En cajas mixtas solo se quita esta talla; las demás tallas de la caja se quedan.\r\n\r\n" +
-                        "La baja queda registrada con tu usuario, fecha, hora y equipo.\r\n\r\n" +
-                        "¿Quieres borrar la talla Y sus cajas escaneadas?", "Baja Talla con cajas escaneadas",
-                        MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+                    // Con cajas escaneadas se escoge que se borra
+                    opcion = ElegirBajaTalla(descripcion, previa.Productos, previa.Cajas);
+                    if (opcion == OpcionBajaTalla.Cancelar) return;
                 }
                 else
                 {
-                    dialogResult = MessageBox.Show("Seguro que deseas dar de baja " + descripcion + "?\r\n\r\n" +
+                    if (MessageBox.Show("Seguro que deseas dar de baja " + descripcion + "?\r\n\r\n" +
                         "Se borrará(n) " + previa.Productos + " registro(s) del catálogo. No tiene cajas escaneadas.", "Baja Talla",
-                        MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                        MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                    opcion = OpcionBajaTalla.SoloTalla;
                 }
-                if (dialogResult != DialogResult.Yes) return;
 
                 string password = Microsoft.VisualBasic.Interaction.InputBox("Teclea el password ", "Contraseña", "");
                 if (password != "Ain2022_")
@@ -444,16 +440,29 @@ namespace Inventario
                     MessageBox.Show("el password es incorrecto");
                     return;
                 }
-                if (conCajas && !ConfirmarBorrar(previa.Cajas + " caja(s) escaneada(s) de " + descripcion)) return;
+                bool borrarCajas = opcion != OpcionBajaTalla.SoloTalla;
+                if (borrarCajas && !ConfirmarBorrar(previa.Cajas + " caja(s) escaneada(s) de " + descripcion)) return;
 
-                Funciones.BajaTallaEstiloResult baja = f.BajaTallaEstilo(po, poItem, estilo, talla, usu[0].id, false, conCajas);
+                // Solo la talla con cajas: se conservan a proposito. Sin cajas se manda como antes para detectar si alguien escaneo mientras tanto.
+                Funciones.BajaTallaEstiloResult baja = f.BajaTallaEstilo(po, poItem, estilo, talla, usu[0].id, false, borrarCajas,
+                    opcion == OpcionBajaTalla.SoloTalla && conCajas, opcion == OpcionBajaTalla.SoloCajas);
                 if (baja != null && (baja.Resultado == 1 || baja.Resultado == 3))
                 {
                     MessageBox.Show("Se dio de baja " + descripcion +
-                        (baja.Resultado == 3 ? " y " + baja.Cajas + " caja(s) escaneada(s)" : "") + ".", "Baja Talla");
+                        (baja.Resultado == 3 ? " y " + baja.Cajas + " caja(s) escaneada(s)"
+                            : conCajas ? ". Las " + baja.Cajas + " caja(s) escaneada(s) se quedaron" : "") + ".", "Baja Talla");
                     // Se recargan las tallas del estilo para que ya no aparezca la borrada
                     f.ConsultaSizes(cmbTallaBaja, po, poItem, estilo);
                     if (cmbTallaBaja.Items.Count > 0) cmbTallaBaja.SelectedIndex = 0;
+                }
+                else if (baja != null && baja.Resultado == 5)
+                {
+                    MessageBox.Show("Se borraron " + baja.Cajas + " caja(s) escaneada(s) de " + descripcion +
+                        ". La talla sigue en el catálogo para volver a escanear.", "Baja Talla");
+                }
+                else if (baja != null && baja.Resultado == 4)
+                {
+                    MessageBox.Show("No se borró nada: " + descripcion + " ya no tiene cajas escaneadas.", "Baja Talla");
                 }
                 else if (baja != null && baja.Resultado == -1)
                 {
@@ -468,6 +477,67 @@ namespace Inventario
             {
                 MessageBox.Show(ex.Message);
             }
+        }
+
+        private enum OpcionBajaTalla { Cancelar, SoloTalla, TallaYCajas, SoloCajas }
+
+        // Ventana para escoger que se borra cuando la talla ya tiene cajas escaneadas
+        private OpcionBajaTalla ElegirBajaTalla(string descripcion, int productos, int cajas)
+        {
+            var opcion = OpcionBajaTalla.Cancelar;
+            using (var frm = new Form
+            {
+                Text = "Baja de talla: ¿qué quieres borrar?",
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                StartPosition = FormStartPosition.CenterParent,
+                MaximizeBox = false,
+                MinimizeBox = false,
+                ClientSize = new Size(620, 420),
+                Font = new Font("Microsoft Sans Serif", 11F)
+            })
+            {
+                frm.Controls.Add(new Label
+                {
+                    Text = "ATENCIÓN: " + descripcion + " YA TIENE " + cajas + " CAJA(S) ESCANEADA(S).\r\n" +
+                           "Escoge qué quieres borrar. La baja queda registrada con tu usuario, fecha, hora y equipo.",
+                    Location = new Point(15, 12),
+                    Size = new Size(590, 70)
+                });
+
+                int y = 88;
+                Action<OpcionBajaTalla, string, string, Color> agregar = (op, titulo, detalle, color) =>
+                {
+                    var b = new Button
+                    {
+                        Text = titulo + "\r\n" + detalle,
+                        Location = new Point(15, y),
+                        Size = new Size(590, 80),
+                        BackColor = color,
+                        ForeColor = Color.White,
+                        FlatStyle = FlatStyle.Flat,
+                        UseVisualStyleBackColor = false,
+                        TextAlign = ContentAlignment.MiddleLeft,
+                        Cursor = Cursors.Hand
+                    };
+                    b.FlatAppearance.BorderSize = 0;
+                    b.Click += (s, e) => { opcion = op; frm.DialogResult = DialogResult.OK; };
+                    frm.Controls.Add(b);
+                    y += 90;
+                };
+                agregar(OpcionBajaTalla.SoloTalla, "SOLO LA TALLA DEL CATÁLOGO",
+                    "Borra " + productos + " registro(s) del catálogo. Las " + cajas + " caja(s) escaneada(s) se quedan.", ColorBajaCatalogo);
+                agregar(OpcionBajaTalla.SoloCajas, "SOLO LAS CAJAS ESCANEADAS",
+                    "Da de baja las " + cajas + " caja(s). La talla se queda en el catálogo para volver a escanear.", ColorBajaCajas);
+                agregar(OpcionBajaTalla.TallaYCajas, "LA TALLA Y SUS CAJAS ESCANEADAS",
+                    "Borra la talla del catálogo y da de baja las " + cajas + " caja(s). En mixtas solo se quita esta talla.", Tema.Peligro);
+
+                var cancelar = new Button { Text = "Cancelar", Location = new Point(485, 375), Size = new Size(120, 35), DialogResult = DialogResult.Cancel };
+                frm.Controls.Add(cancelar);
+                frm.CancelButton = cancelar;
+
+                if (frm.ShowDialog(this) != DialogResult.OK) return OpcionBajaTalla.Cancelar;
+            }
+            return opcion;
         }
 
         private void cmbPOB_SelectedIndexChanged(object sender, EventArgs e)

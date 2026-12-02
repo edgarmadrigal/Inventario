@@ -262,7 +262,7 @@
               </TablixColumns>
               <TablixRows>
                 <TablixRow>
-                  <Height>5.39in</Height>
+                  <Height>5.95in</Height>
                   <TablixCells>
                     <TablixCell>
                       <CellContents>
@@ -277,21 +277,21 @@
                                     <TextRun>
                                       <Value>=Fields!itemDescription.Value</Value>
                                       <Style>
-                                        <FontFamily>Times New Roman</FontFamily>
-                                        <FontSize>26.25pt</FontSize>
+                                        <FontFamily>Arial</FontFamily>
+                                        <FontSize>27pt</FontSize>
                                         <FontWeight>Bold</FontWeight>
                                       </Style>
                                     </TextRun>
                                   </TextRuns>
                                   <Style>
-                                    <TextAlign>Center</TextAlign>
+                                    <TextAlign>Right</TextAlign>
                                   </Style>
                                 </Paragraph>
                               </Paragraphs>
-                              <Top>0.3925in</Top>
-                              <Left>3.16964in</Left>
-                              <Height>4.61875in</Height>
-                              <Width>0.73036in</Width>
+                              <Top>0.2in</Top>
+                              <Left>3.2in</Left>
+                              <Height>4.467in</Height>
+                              <Width>0.45in</Width>
                               <Style>
                                 <Border>
                                   <Style>None</Style>
@@ -313,20 +313,20 @@
                                     <TextRun>
                                       <Value>QTY:</Value>
                                       <Style>
-                                        <FontFamily>Microsoft Sans Serif</FontFamily>
-                                        <FontSize>9pt</FontSize>
+                                        <FontFamily>Arial Narrow</FontFamily>
+                                        <FontSize>13pt</FontSize><FontWeight>Bold</FontWeight>
                                       </Style>
                                     </TextRun>
                                   </TextRuns>
                                   <Style>
-                                    <TextAlign>Left</TextAlign>
+                                    <TextAlign>Right</TextAlign>
                                   </Style>
                                 </Paragraph>
                               </Paragraphs>
-                              <Top>4.09584in</Top>
-                              <Left>0.74851in</Left>
-                              <Height>0.7125in</Height>
-                              <Width>0.375in</Width>
+                              <Top>4.4in</Top>
+                              <Left>0.87in</Left>
+                              <Height>0.533in</Height>
+                              <Width>0.27in</Width>
                               <Style>
                                 <Border>
                                   <Style>None</Style>
@@ -348,20 +348,20 @@
                                     <TextRun>
                                       <Value>LOT:</Value>
                                       <Style>
-                                        <FontFamily>Microsoft Sans Serif</FontFamily>
-                                        <FontSize>9pt</FontSize>
+                                        <FontFamily>Arial Narrow</FontFamily>
+                                        <FontSize>13pt</FontSize><FontWeight>Bold</FontWeight>
                                       </Style>
                                     </TextRun>
                                   </TextRuns>
                                   <Style>
-                                    <TextAlign>Left</TextAlign>
+                                    <TextAlign>Right</TextAlign>
                                   </Style>
                                 </Paragraph>
                               </Paragraphs>
-                              <Top>0.70917in</Top>
-                              <Left>0.74851in</Left>
-                              <Height>0.7125in</Height>
-                              <Width>0.375in</Width>
+                              <Top>0.05in</Top>
+                              <Left>0.87in</Left>
+                              <Height>0.55in</Height>
+                              <Width>0.27in</Width>
                               <Style>
                                 <Border>
                                   <Style>None</Style>
@@ -383,8 +383,8 @@
                                     <TextRun>
                                       <Value>=Fields!po_varchar.Value</Value>
                                       <Style>
-                                        <FontFamily>Microsoft Sans Serif</FontFamily>
-                                        <FontSize>12pt</FontSize>
+                                        <FontFamily>Arial Narrow</FontFamily>
+                                        <FontSize>22pt</FontSize>
                                         <FontWeight>Bold</FontWeight>
                                       </Style>
                                     </TextRun>
@@ -394,10 +394,10 @@
                                   </Style>
                                 </Paragraph>
                               </Paragraphs>
-                              <Top>0.70917in</Top>
-                              <Left>0.41667in</Left>
-                              <Height>0.7125in</Height>
-                              <Width>0.33184in</Width>
+                              <Top>0.1in</Top>
+                              <Left>0.45in</Left>
+                              <Height>3.7in</Height>
+                              <Width>0.42in</Width>
                               <Style>
                                 <Border>
                                   <Style>None</Style>
@@ -418,16 +418,16 @@
                                   <TextRuns>
                                     <TextRun>
                                       <Value>ID:</Value>
-                                      <Style><FontFamily>Microsoft Sans Serif</FontFamily><FontSize>9pt</FontSize></Style>
+                                      <Style><FontFamily>Arial Narrow</FontFamily><FontSize>11pt</FontSize><FontWeight>Bold</FontWeight></Style>
                                     </TextRun>
                                   </TextRuns>
-                                  <Style><TextAlign>Left</TextAlign></Style>
+                                  <Style><TextAlign>Right</TextAlign></Style>
                                 </Paragraph>
                               </Paragraphs>
-                              <Top>5.1in</Top>
-                              <Left>0.74851in</Left>
-                              <Height>0.7125in</Height>
-                              <Width>0.375in</Width>
+                              <Top>4.1in</Top>
+                              <Left>0.12in</Left>
+                              <Height>0.5in</Height>
+                              <Width>0.25in</Width>
                               <Style>
                                 <Border><Style>None</Style></Border>
                                 <VerticalAlign>Middle</VerticalAlign>
@@ -442,16 +442,16 @@
                                   <TextRuns>
                                     <TextRun>
                                       <Value>=IIf(Trim(CStr(Fields!id_inventario.Value &amp; "")) &lt;&gt; "" AndAlso Trim(CStr(Fields!id_inventario.Value &amp; "")) &lt;&gt; "0", Fields!id_inventario.Value, IIf(Trim(CStr(Fields!Carton.Value &amp; "")) = "" OrElse Trim(CStr(Fields!Carton.Value &amp; "")) = "0", Fields!CartonLeft.Value, Fields!Carton.Value))</Value>
-                                      <Style><FontFamily>Microsoft Sans Serif</FontFamily><FontSize>12pt</FontSize><FontWeight>Bold</FontWeight></Style>
+                                      <Style><FontFamily>Arial Narrow</FontFamily><FontSize>19pt</FontSize><FontWeight>Bold</FontWeight></Style>
                                     </TextRun>
                                   </TextRuns>
-                                  <Style><TextAlign>Left</TextAlign></Style>
+                                  <Style><TextAlign>Right</TextAlign></Style>
                                 </Paragraph>
                               </Paragraphs>
-                              <Top>5.1in</Top>
-                              <Left>0.41667in</Left>
-                              <Height>0.7125in</Height>
-                              <Width>0.33184in</Width>
+                              <Top>4.65in</Top>
+                              <Left>0.08in</Left>
+                              <Height>1.217in</Height>
+                              <Width>0.36in</Width>
                               <Style>
                                 <Border><Style>None</Style></Border>
                                 <VerticalAlign>Middle</VerticalAlign>
@@ -467,21 +467,21 @@
                                     <TextRun>
                                       <Value>=Fields!Cantidad.Value</Value>
                                       <Style>
-                                        <FontFamily>Microsoft Sans Serif</FontFamily>
-                                        <FontSize>12pt</FontSize>
+                                        <FontFamily>Arial Narrow</FontFamily>
+                                        <FontSize>22pt</FontSize>
                                         <FontWeight>Bold</FontWeight>
                                       </Style>
                                     </TextRun>
                                   </TextRuns>
                                   <Style>
-                                    <TextAlign>Left</TextAlign>
+                                    <TextAlign>Right</TextAlign>
                                   </Style>
                                 </Paragraph>
                               </Paragraphs>
-                              <Top>4.09584in</Top>
-                              <Left>0.41667in</Left>
-                              <Height>0.7125in</Height>
-                              <Width>0.33184in</Width>
+                              <Top>3.9in</Top>
+                              <Left>0.45in</Left>
+                              <Height>1.0in</Height>
+                              <Width>0.42in</Width>
                               <Style>
                                 <Border>
                                   <Style>None</Style>
@@ -499,10 +499,10 @@
                               <Value>=Fields!qr3.Value</Value>
                               <MIMEType>image/png</MIMEType>
                               <Sizing>Fit</Sizing>
-                              <Top>4.09584in</Top>
-                              <Left>1.34226in</Left>
-                              <Height>0.7125in</Height>
-                              <Width>0.73958in</Width>
+                              <Top>4.384in</Top>
+                              <Left>1.15in</Left>
+                              <Height>1.283in</Height>
+                              <Width>1.283in</Width>
                               <Style>
                                 <Border>
                                   <Style>None</Style>
@@ -514,10 +514,10 @@
                               <Value>=Fields!qr2.Value</Value>
                               <MIMEType>image/png</MIMEType>
                               <Sizing>Fit</Sizing>
-                              <Top>1.67583in</Top>
-                              <Left>0.52381in</Left>
-                              <Height>2.17in</Height>
-                              <Width>2.64583in</Width>
+                              <Top>1.6in</Top>
+                              <Left>0.9in</Left>
+                              <Height>2.45in</Height>
+                              <Width>2.267in</Width>
                               <Style>
                                 <Border>
                                   <Style>None</Style>
@@ -529,10 +529,10 @@
                               <Value>=Fields!qr.Value</Value>
                               <MIMEType>image/png</MIMEType>
                               <Sizing>Fit</Sizing>
-                              <Top>0.70917in</Top>
-                              <Left>1.34226in</Left>
-                              <Height>0.7125in</Height>
-                              <Width>0.73958in</Width>
+                              <Top>0.05in</Top>
+                              <Left>1.15in</Left>
+                              <Height>1.283in</Height>
+                              <Width>1.283in</Width>
                               <Style>
                                 <Border>
                                   <Style>None</Style>
@@ -581,7 +581,7 @@
                           </ReportItems>
                           <Top>0in</Top>
                           <Left>0in</Left>
-                          <Height>5.39in</Height>
+                          <Height>5.95in</Height>
                           <Width>4in</Width>
                           <Style>
                             <Border>
@@ -614,11 +614,11 @@
             <DataSetName>Datos</DataSetName>
             <Top>0in</Top>
             <Left>0in</Left>
-            <Height>5.39in</Height>
+            <Height>5.95in</Height>
             <Width>4in</Width>
           </Tablix>
         </ReportItems>
-        <Height>5.39in</Height>
+        <Height>5.95in</Height>
       </Body>
       <Width>4in</Width>
       <Page>
