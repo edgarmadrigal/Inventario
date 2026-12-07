@@ -325,6 +325,7 @@ namespace Inventario
                 PrepararPestanaBajas();
                 PrepararPestanaCorregir();
                 PrepararExcelBENS();
+                PrepararTallaRockyPantalla();
                 f.ConsultaPO(cmbPO);
                 cmbPO.SelectedIndex = 1;
                 iniciando = false;
@@ -1039,7 +1040,7 @@ namespace Inventario
                             ListUpc = f.ConsultaUPC(po_numero, txtUPCScann.Text);
                             upc = ListUpc[0].upc;
                             txtSize.Text = ListUpc[0].Size;
-                            Talla = txtSize.Text;
+                            Talla = ListUpc[0].Size; // talla tal cual (en ROCKY la pantalla la muestra como el avio)
                             cmbSizes.Text = ListUpc[0].Size;
                         }
                         catch (Exception ex)

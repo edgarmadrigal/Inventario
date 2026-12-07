@@ -21,6 +21,35 @@ namespace Inventario
     // Marca ROCKY (POItem 66)
     public partial class Escaneo
     {
+        private bool formateandoTallaRocky;
+
+        /// <summary>
+        /// En ROCKY (POItem 66) la pantalla muestra la talla como el avio ("28/5 S" en vez de "28/5 x S")
+        /// en el recuadro Size y en la columna Talla de la tabla. El combo Sizes se queda con la "x"
+        /// porque su texto se usa para buscar el producto.
+        /// </summary>
+        private void PrepararTallaRockyPantalla()
+        {
+            txtSize.TextChanged += (s, e) =>
+            {
+                if (formateandoTallaRocky || cmbPOItem.Text != "66") return;
+                string avio = EtiquetaROCKY.TallaComoAvio(txtSize.Text);
+                if (avio == txtSize.Text) return;
+                formateandoTallaRocky = true;
+                txtSize.Text = avio;
+                formateandoTallaRocky = false;
+            };
+            dgvEscan.CellFormatting += (s, e) =>
+            {
+                if (e.RowIndex < 0 || e.ColumnIndex < 0 || !(e.Value is string) || cmbPOItem.Text != "66") return;
+                DataGridViewColumn col = dgvEscan.Columns[e.ColumnIndex];
+                if (!string.Equals(col.DataPropertyName, "Talla", StringComparison.OrdinalIgnoreCase)
+                    && !string.Equals(col.Name, "Talla", StringComparison.OrdinalIgnoreCase)) return;
+                e.Value = EtiquetaROCKY.TallaComoAvio((string)e.Value);
+                e.FormattingApplied = true;
+            };
+        }
+
         private void IncompleteCarton_ROCKY()
         {
             /*TOTAL DE PRENDAS ESCANEADAS*/
