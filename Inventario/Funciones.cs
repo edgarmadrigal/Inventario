@@ -360,6 +360,31 @@ namespace Inventario
 
         }
 
+        /// <summary>
+        /// Busca en el catalogo el producto TYNDALE vigente de una PO/estilo. Se usa al reimprimir cajas cuyo
+        /// producto original ya no existe (la talla se dio de baja dejando las cajas y se volvio a dar de alta
+        /// con otro id). Con talla busca esa talla; sin talla (null) regresa cualquier producto de ese estilo,
+        /// solo para tomar el color y la descripcion. Regresa null si no hay ninguno.
+        /// </summary>
+        public int? BuscarProductoTYNDALE(string po, string estilo, string talla)
+        {
+            try
+            {
+                BDDataContext consulta = new BDDataContext();
+                string sql = "SELECT TOP 1 id FROM dbo.catProductos WHERE po_numero = {0} AND po_item = '11' " +
+                             "AND (estilo = {1} OR prod_cd = {1})";
+                IEnumerable<int> ids = talla == null
+                    ? consulta.ExecuteQuery<int>(sql + " ORDER BY id DESC", (po ?? "").Trim(), (estilo ?? "").Trim())
+                    : consulta.ExecuteQuery<int>(sql + " AND LTRIM(RTRIM(size_izquierdo)) = {2} ORDER BY id DESC",
+                                                 (po ?? "").Trim(), (estilo ?? "").Trim(), talla.Trim());
+                return ids.Select(x => (int?)x).FirstOrDefault();
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
         public int? ConsultaPrepack(string po)
         {
             try

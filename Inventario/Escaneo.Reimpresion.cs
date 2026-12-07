@@ -139,6 +139,39 @@ namespace Inventario
             MessageBox.Show("Se mandaron a reimprimir " + ids.Length + " ID(s).");
         }
 
+        /// <summary>
+        /// Datos del catalogo para reimprimir una caja TYNDALE. Si su producto original ya no existe (se dio de baja
+        /// la talla dejando las cajas y se volvio a dar de alta con otro id), busca la talla vigente de esa PO/estilo;
+        /// si la talla ya no esta, toma color y descripcion de otra talla del mismo estilo y pone la talla y el UPC
+        /// que tiene la caja.
+        /// </summary>
+        private List<ConsultaEtiquetaResult> ConsultaEtiquetaCajaTYNDALE(ConsultaInventarioIDResult caja)
+        {
+            List<ConsultaEtiquetaResult> datos = f.ConsultaEtiqueta(caja.id_CatProductos);
+            if (datos != null && datos.Count > 0)
+                return datos;
+
+            int? idTalla = f.BuscarProductoTYNDALE(caja.po, caja.ProductCode, caja.size_izquierdo);
+            if (idTalla.HasValue)
+            {
+                datos = f.ConsultaEtiqueta(idTalla);
+                if (datos != null && datos.Count > 0)
+                    return datos;
+            }
+
+            int? idEstilo = f.BuscarProductoTYNDALE(caja.po, caja.ProductCode, null);
+            if (!idEstilo.HasValue)
+                return null;
+            datos = f.ConsultaEtiqueta(idEstilo);
+            if (datos == null || datos.Count == 0)
+                return null;
+            string talla = (caja.size_izquierdo ?? "").Trim();
+            datos[0].size_izquierdo = talla;
+            datos[0].Size = talla;
+            datos[0].upc = caja.upc;
+            return datos;
+        }
+
         private void ReimprimirUnID()
         {
             try
@@ -1059,8 +1092,6 @@ namespace Inventario
                     /* IFR */
                     else if (consulta[0].poItem == "11")
                     {
-                        List<ConsultaEtiquetaResult> consulta2 = f.ConsultaEtiqueta(consulta[0].id_CatProductos);
-                        EtiquetaCajaModificada clase = RellenaObjetoClase(consulta2);
                         // Mixta es la caja guardada como "MIXTO" (antes se preguntaba si la PO tenia alguna mixta,
                         // y entonces las cajas normales de esa PO fallaban con "No se encontro detalle")
                         if (consulta[0].size_izquierdo == "MIXTO")
@@ -1100,6 +1131,15 @@ namespace Inventario
                         }
                         else
                         {
+                            List<ConsultaEtiquetaResult> consulta2 = ConsultaEtiquetaCajaTYNDALE(consulta[0]);
+                            if (consulta2 == null || consulta2.Count == 0)
+                            {
+                                MessageBox.Show("No se encontró en el catálogo el producto de esta caja (PO " + consulta[0].po
+                                    + ", estilo " + consulta[0].ProductCode + ", talla " + consulta[0].size_izquierdo
+                                    + ").\nDa de alta otra vez la talla en Alta PO y vuelve a reimprimir.");
+                                return;
+                            }
+                            EtiquetaCajaModificada clase = RellenaObjetoClase(consulta2);
                             clase.TipoCarton = "1";
                             clase.mixto = 0;
                             clase.poItem = "11";
