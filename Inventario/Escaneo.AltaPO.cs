@@ -25,7 +25,7 @@ namespace Inventario
         {
             try
             {
-                if (string.IsNullOrEmpty(txtzPOZumies.Text) && dgvZumies.RowCount < 1)
+                if (string.IsNullOrWhiteSpace(txtzPOZumies.Text) || dgvZumies.RowCount < 1)
                 {
                     MessageBox.Show("Favor de llenar todos los campos.");
 
@@ -49,6 +49,13 @@ namespace Inventario
         {
             try
             {
+                // Sin PO no se guarda nada: antes se podian dar de alta productos con la PO vacia
+                if (string.IsNullOrWhiteSpace(txtzPOZumies.Text))
+                {
+                    MessageBox.Show("Captura la PO antes de guardar.", "Falta la PO", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    txtzPOZumies.Focus();
+                    return;
+                }
                 btnzGuardar.Enabled = false;
                 if (dgvZumies.RowCount > 0)
                 {

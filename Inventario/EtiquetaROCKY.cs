@@ -66,7 +66,28 @@ namespace Inventario
         public string numeroEtiqueta2 { get; set; }
         public string numeroEtiqueta3 { get; set; }
 
-        public string Size { get; set; }
+        private string _size;
+        /// <summary>
+        /// Talla impresa en la etiqueta. Si el largo es letra (L, R, S, XL...) se imprime como en el avio:
+        /// "25/0 x S" -> "25/0 S". Las tallas numericas ("32 x 30") quedan igual.
+        /// </summary>
+        public string Size
+        {
+            get { return _size; }
+            set { _size = TallaComoAvio(value); }
+        }
+
+        public static string TallaComoAvio(string talla)
+        {
+            if (string.IsNullOrWhiteSpace(talla)) return talla;
+            int i = talla.IndexOf(" x ", StringComparison.Ordinal);
+            if (i < 0) return talla.Trim();
+            string izq = talla.Substring(0, i).Trim();
+            string der = talla.Substring(i + 3).Trim();
+            foreach (char c in der)
+                if (char.IsDigit(c)) return talla.Trim();
+            return der.Length == 0 ? izq : izq + " " + der;
+        }
         public string color { get; set; }
 
         public string upc { get; set; }
